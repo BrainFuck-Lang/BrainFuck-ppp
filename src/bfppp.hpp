@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BFPP_HPP
+#define BFPP_HPP
 
 // Standard headers
 #include <string>
@@ -28,7 +29,4 @@ struct Function {
 
 void bfppp(const char* input, char* output);
 
-template<typename... Args>
-void printErrLn(Args&&... args);
-
-#include "bfppp.tpp"
+#endif // BFPP_HPP

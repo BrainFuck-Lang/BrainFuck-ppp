@@ -16,9 +16,8 @@
 #include <system_error>
 #include <utility>
 #include <vector>
-#include <sourceguy/print.hpp>
-#include <sourceguy/terminal.hpp>
-#include <sourceguy/input.hpp>
+#include <print>
+#include <cstdlib>
 
 namespace {
 
@@ -64,10 +63,10 @@ public:
                     --tape_[pointer_];
                     break;
                 case '.':
-                    print::print(tape_[pointer_]);
+                    std::print("{}", tape_[pointer_]);
                     break;
                 case ',':
-                    tape_[pointer_] = static_cast<std::uint8_t>(input::get_input("")[0]);
+                    tape_[pointer_] = static_cast<std::uint8_t>(std::cin.get());
                     break;
                 case '[':
                     if (tape_[pointer_] == 0) {
@@ -88,7 +87,7 @@ public:
                     tape_[pointer_] = 0;
                     break;
                 case '$':
-                    print::print(static_cast<unsigned int>(tape_[pointer_]));
+                    std::print("{}", static_cast<unsigned int>(tape_[pointer_]));
                     break;
                 case '%':
                     define_function(code, pc);
@@ -119,7 +118,7 @@ public:
                         }
 
                         if (pc >= code.size() || code[pc] == '\0') {
-                            printErrLn("Incomplete escape sequence in string literal");
+                            std::fprintf(stderr, "Incomplete escape sequence in string literal\n");
                             break;
                         }
 
@@ -156,7 +155,7 @@ public:
                                     ++digits;
                                 }
                                 if (digits == 0) {
-                                    printErrLn("Hex escape sequence requires at least one digit");
+                                    std::cerr << "Hex escape sequence requires at least one digit" << std::endl;
                                 } else {
                                     std::cout.put(static_cast<char>(value));
                                 }
@@ -172,8 +171,7 @@ public:
                                                 static_cast<unsigned int>(code[pc++] - '0');
                                     }
                                     std::cout.put(static_cast<char>(value & 0xff));
-                                } else {
-                                    printErrLn("Unknown escape sequence: \\", escape);
+                                    std::fprintf(stderr, "Unknown escape sequence: \\%c\n", escape);
                                     std::cout.put(escape);
                                 }
                                 break;
@@ -413,24 +411,24 @@ private:
             const std::string imported_code{
                 std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
             if (file.bad()) {
-                printErrLn("Error reading imported file: ", candidate);
+                std::fprintf(stderr, "Error reading imported file: %s\n", candidate.string().c_str());
                 return;
             }
             execute(imported_code, candidate.parent_path());
             return;
         }
-        printErrLn("Error opening imported file: ", filename);
+        std::fprintf(stderr, "Error opening imported file: %s\n", filename.c_str());
     }
 };
 
 void bfppp_impl(const char* input, char* output) {
     if (output == nullptr) {
-        printErrLn("Output buffer is null");
+        std::fprintf(stderr, "Output buffer is null\n");
         return;
     }
     output[0] = '\0';
     if (input == nullptr) {
-        printErrLn("Input code is null");
+        std::fprintf(stderr, "Input code is null\n");
         return;
     }
 
@@ -452,19 +450,19 @@ int main(int argc, char** argv) {
 
     std::ifstream file(input_path, std::ios::binary);
     if (!file) {
-        printErrLn("Error opening file: ", input_path);
+        std::fprintf(stderr, "Error opening file: %s\n", input_path.string().c_str());
         return 1;
     }
 
     const std::string code{std::istreambuf_iterator<char>(file),
                            std::istreambuf_iterator<char>()};
     if (file.bad()) {
-        printErrLn("Error reading file: ", input_path);
+        std::fprintf(stderr, "Error reading file: %s\n", input_path.string().c_str());
         return 1;
     }
 
     Interpreter interpreter;
     interpreter.execute(code, input_path.parent_path());
-    print::println();
+    std::println();
     return 0;
 }

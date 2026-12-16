@@ -3,7 +3,8 @@ DESTDIR ?=
 
 all:
 	@mkdir -p build
-	@g++ -std=c++26 -o build/bfppp src/bfppp.cpp -lstdc++exp
+	@g++ -c -std=c++26 -o build/bfppp.o src/bfppp.cpp -lstdc++exp
+	@g++ -o build/bfppp build/bfppp.o -lstdc++exp
 
 install: all
 	@install -d "$(DESTDIR)$(PREFIX)/bin" "$(DESTDIR)$(PREFIX)/lib/brainfuck-ppp"
